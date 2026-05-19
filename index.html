@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doğum Günün Kutlu Olsun Ateş</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=200;400;600&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Poppins', sans-serif; color: white; touch-action: manipulation; }
+
+        /* BESMELE STİLİ */
+        .bismillah {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            font-family: serif;
+        }
+
+        /* DUYGUSAL GİRİŞ YAZILARI STİLİ */
+        #intro-screen {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 80%;
+            z-index: 30;
+        }
+
+        .intro-text {
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* JENERİK (CREDITS) STİLİ */
+        #credits-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20001;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+
+        .credits-content {
+            position: relative;
+            top: 100%;
+            text-align: center;
+            animation: moveUp 25s linear forwards;
+        }
+
+        .credits-content h2 { font-weight: 200; letter-spacing: 10px; margin-top: 50px; color: #888; font-size: 0.9rem; }
+        .credits-content p { font-size: 1.5rem; letter-spacing: 5px; margin-bottom: 50px; }
+
+        @keyframes moveUp {
+            0% { top: 100%; }
+            100% { top: -150%; }
+        }
+
+        /* ANA EKRAN ZARİF NEON AKIŞI */
+        @keyframes elegantGlow {
+            0% { border-color: #004dff; box-shadow: 0 0 20px rgba(0,77,255,0.2); }
+            33% { border-color: #ff00ff; box-shadow: 0 0 20px rgba(255,0,255,0.2); }
+            66% { border-color: #ff0000; box-shadow: 0 0 20px rgba(255,0,0,0.2); }
+            100% { border-color: #004dff; box-shadow: 0 0 20px rgba(0,77,255,0.2); }
+        }
+
+        #game-container {
+            width: 85vw; height: 85vh; background: rgba(5, 5, 10, 0.95);
+            border-radius: 40px; border: 1px solid; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; 
+            animation: elegantGlow 8s linear infinite; z-index: 10;
+        }
+
+        @keyframes fullSpectrum {
+            0% { color: #ff0000; text-shadow: 0 0 30px #ff0000; }
+            20% { color: #ffff00; text-shadow: 0 0 30px #ffff00; }
+            40% { color: #00ff00; text-shadow: 0 0 30px #00ff00; }
+            60% { color: #00ffff; text-shadow: 0 0 30px #00ffff; }
+            80% { color: #0000ff; text-shadow: 0 0 30px #0000ff; }
+            100% { color: #ff00ff; text-shadow: 0 0 30px #ff00ff; }
+        }
+
+        .name-highlight { font-size: 5rem; letter-spacing: 15px; animation: fullSpectrum 5s linear infinite; margin: 20px 0; text-align: center; }
+
+        #gift-screen { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 40px; width: 100%; }
+
+        .congrats-text {
+            font-size: 1.4rem; letter-spacing: 8px; font-weight: 200; color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase; margin-bottom: 30px; text-shadow: 0 0 10px rgba(255,255,255,0.3); text-align: center;
+        }
+
+        @keyframes rotateCubeModern {
+            0% { transform: rotateX(-20deg) rotateY(0deg); filter: hue-rotate(0deg); }
+            100% { transform: rotateX(-20deg) rotateY(360deg); filter: hue-rotate(360deg); }
+        }
+
+        .gift-box-3d { perspective: 1000px; width: 130px; height: 130px; margin-bottom: 30px; }
+        .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: rotateCubeModern 6s linear infinite; }
+        .face { position: absolute; width: 130px; height: 130px; background: #cc0000; border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 0 35px rgba(0,0,0,0.5); }
+        .face::before { content: ''; position: absolute; background: #ffd700; }
+        .side::before { width: 35px; height: 100%; left: 47.5px; }
+        .top::before { width: 35px; height: 100%; left: 47.5px; }
+        .top::after { content: ''; position: absolute; width: 100%; height: 35px; top: 47.5px; background: #ffd700; }
+
+        .front  { transform: rotateY(0deg) translateZ(65px); }
+        .back   { transform: rotateY(180deg) translateZ(65px); }
+        .right  { transform: rotateY(90deg) translateZ(65px); }
+        .left   { transform: rotateY(-90deg) translateZ(65px); }
+        .top    { transform: rotateX(90deg) translateZ(65px); }
+        .bottom { transform: rotateX(-90deg) translateZ(65px); background: #800000; }
+
+        @keyframes elegantWallReflect {
+            0% { box-shadow: 0 0 60px 10px rgba(0,77,255,0.2); }
+            33% { box-shadow: 0 0 60px 10px rgba(255,0,255,0.2); }
+            66% { box-shadow: 0 0 60px 10px rgba(255,0,0,0.2); }
+            100% { box-shadow: 0 0 60px 10px rgba(0,77,255,0.2); }
+        }
+
+        #tv-container {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            width: 90%; max-width: 1100px; height: 70vh; max-height: 600px; border: 8px solid #111; border-radius: 15px;
+            background: #000; z-index: 10000; overflow: hidden;
+            animation: elegantWallReflect 10s linear infinite;
+        }
+
+        .tv-slide { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .tv-slide.active { display: block; animation: fadeEffect 1.5s; }
+        @keyframes fadeEffect { from { opacity: 0; } to { opacity: 1; } }
+
+        .confetti { position: fixed; width: 8px; height: 8px; pointer-events: none; z-index: 20000; animation: confettiFall 4s forwards; }
+        @keyframes confettiFall {
+            0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
+        }
+
+        .balloon { position: absolute; width: 70px; height: 90px; border-radius: 50%; cursor: pointer; animation: floatUp 8s linear forwards; z-index: 15; }
+        @keyframes floatUp { 0% { transform: translateY(110vh); } 100% { transform: translateY(-130vh); } }
+
+        .curtain { 
+            position: absolute; top: 0; width: 50.5%; height: 100%; background: #800000; 
+            background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.5) 0px, rgba(0,0,0,0) 30px, rgba(255,255,255,0.1) 45px, rgba(0,0,0,0.5) 60px);
+            z-index: 10005; transition: 3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: inset 0 0 100px #000; 
+        }
+        .curtain-left { left: 0; border-right: 2px solid #300000; }
+        .curtain-right { right: 0; border-left: 2px solid #300000; }
+        .open-l { transform: translateX(-100%); }
+        .open-r { transform: translateX(100%); }
+
+        .action-btn { padding: 15px 35px; background: transparent; color: #fff; border: 1px solid #fff; border-radius: 50px; cursor: pointer; letter-spacing: 3px; font-weight: 600; transition: 0.3s; z-index: 100; font-size: 0.9rem; }
+        .action-btn:hover { background: #fff; color: #000; box-shadow: 0 0 30px #fff; }
+
+        @media (max-width: 768px) {
+            #game-container { width: 95vw; height: 90vh; border-radius: 20px; }
+            .name-highlight { font-size: 2.5rem; letter-spacing: 5px; }
+            .congrats-text { font-size: 1rem; letter-spacing: 4px; padding: 0 10px; }
+            #status-text { font-size: 0.8rem; letter-spacing: 2px; top: 20px; }
+            .balloon { width: 60px; height: 80px; }
+            .action-btn { padding: 12px 25px; font-size: 0.8rem; }
+            #tv-container { height: 50vh; border-width: 6px; }
+            .bismillah { font-size: 1.4rem; }
+            .intro-text { font-size: 1.2rem; letter-spacing: 2px; }
+        }
+
+        #cinema-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; }
+        #fw-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15000; }
+    </style>
+</head>
+<body>
+
+<canvas id="fw-canvas"></canvas>
+<audio id="introSong" src="dogumgunu2.mp3" loop></audio>
+<audio id="birthdaySong" src="dogumgunu.mp3" loop></audio>
+<audio id="popSound" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3"></audio>
+
+<div id="game-container">
+    <div id="status-text" style="position:absolute; top:30px; letter-spacing:5px; z-index:20; display:none;">BALONLAR: <span id="count">0</span> / 22</div>
+    
+    <div id="start-screen" style="text-align: center;">
+        <div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</div>
+        <button class="action-btn" onclick="startIntroSequence()">BAŞLAT</button>
+    </div>
+
+    <div id="intro-screen">
+        <div class="intro-text" id="text1">22 yıl önce bugün...</div>
+        <div class="intro-text" id="text2">Çok önemli biri doğdu.</div>
+        <div class="intro-text" id="text3">Bizim için her şeyi yapan...</div>
+        <div class="intro-text" id="text4">Bizimle gülüp</div>
+        <div class="intro-text" id="text5">Bizimle üzülen...</div>
+        <div class="intro-text" id="text6">Bir yöneticiden çok</div>
+        <div class="intro-text" id="text7">Bir arkadaş olan...</div>
+        <div class="intro-text" id="text8">Derdimizi kendine dert edinen...</div>
+        <div class="intro-text" id="text9">Pardon, lafı çok uzatmayayım :D</div>
+        <div class="intro-text" id="text10">Kısacası her yönüyle</div>
+        <div class="intro-text" id="text11">Öne çıkan biri.</div>
+        <div class="intro-text" id="text12">Doğum günün kutlu olsun Ateş</div>
+        <div class="intro-text" id="text13">İyi ki doğdun</div>
+        <div class="intro-text" id="text14" style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff;">İyi ki varsın</div>
+        <div class="intro-text" id="text15" style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff;">ve iyi ki bizimlesin...</div>
+        <div class="intro-text" id="text16">
+            <button class="action-btn" onclick="realGameStart()">Oyunu Başlat</button>
+        </div>
+    </div>
+
+    <div id="gift-screen">
+        <div class="congrats-text">Tebrikler İşte Hediyen!</div>
+        <div class="gift-box-3d">
+            <div class="cube">
+                <div class="face front side"></div>
+                <div class="face back side"></div>
+                <div class="face right side"></div>
+                <div class="face left side"></div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <button id="open-gift-btn" class="action-btn">HEDİYEYİ AÇ</button>
+    </div>
+
+    <div id="final-screen" style="display:none; text-align:center;">
+        <p style="letter-spacing:10px; margin:0; opacity:0.7; font-size: 0.8rem;">İYİ Kİ DOĞDUN</p>
+        <div class="name-highlight">ATEŞ</div>
+        <button class="action-btn" onclick="startCinema()">SİNEMAYA GİT 🎬</button>
+    </div>
+</div>
+
+<div id="cinema-overlay">
+    <div id="tv-container">
+        <img src="foto1.jpg" class="tv-slide active">
+        <img src="foto2.jpg" class="tv-slide">
+        <img src="foto3.jpg" class="tv-slide">
+        <img src="foto4.jpg" class="tv-slide">
+        <img src="foto5.jpg" class="tv-slide">
+        <img src="foto6.jpg" class="tv-slide">
+        <img src="foto7.jpg" class="tv-slide">
+        <img src="foto8.jpg" class="tv-slide">
+        <img src="foto9.jpg" class="tv-slide">
+        <img src="foto10.jpg" class="tv-slide">
+        <img src="foto11.jpg" class="tv-slide">
+        <img src="foto12.jpg" class="tv-slide">
+        <img src="foto13.jpg" class="tv-slide">
+        <img src="foto14.jpg" class="tv-slide">
+        <img src="foto15.jpg" class="tv-slide">
+        <img src="foto16.jpg" class="tv-slide">
+        <img src="foto17.jpg" class="tv-slide">
+        <img src="foto18.jpg" class="tv-slide">
+        <img src="foto19.jpg" class="tv-slide">
+        <img src="foto20.jpg" class="tv-slide">
+        <img src="foto21.jpg" class="tv-slide">
+        <img src="foto22.jpg" class="tv-slide">
+        <img src="foto23.jpg" class="tv-slide">
+        <img src="foto24.jpg" class="tv-slide">
+        <img src="foto25.jpg" class="tv-slide">
+        <img src="foto26.jpg" class="tv-slide">
+        <img src="foto27.jpg" class="tv-slide">
+
+
+
+
+    </div>
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+</div>
+
+<div id="credits-screen">
+    <div class="credits-content">
+        <h2>ORGANİZATÖR</h2>
+        <p>Hediye</p>
+        <h2>GELİŞTİRİCİLER</h2>
+        <p>Lucus & Oğuz</p>
+    </div>
+</div>
+
+<script>
+    let popped = 0;
+    let fwInterval, confettiInterval; 
+    const introSong = document.getElementById('introSong');
+    const song = document.getElementById('birthdaySong');
+    const container = document.getElementById('game-container');
+
+    const canvas = document.getElementById('fw-canvas');
+    const ctx = canvas.getContext('2d');
+    let fwParticles = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    class FWParticle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.vel = { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 };
+            this.alpha = 1; this.gravity = 0.1;
+        }
+        update() { this.x += this.vel.x; this.y += this.vel.y; this.vel.y += this.gravity; this.alpha -= 0.01; }
+        draw() { ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 2.5, 0, Math.PI*2); ctx.fill(); }
+    }
+
+    function createFW() {
+        const x = Math.random()*canvas.width; const y = Math.random()*canvas.height/2.5;
+        const color = `hsl(${Math.random()*360}, 100%, 50%)`;
+        for(let i=0; i<100; i++) fwParticles.push(new FWParticle(x, y, color));
+    }
+
+    function animateFW() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        fwParticles.forEach((p, i) => { if(p.alpha > 0) { p.update(); p.draw(); } else { fwParticles.splice(i,1); } });
+        requestAnimationFrame(animateFW);
+    } animateFW();
+
+    // GİRİŞ YAZILARI VE YAZI MÜZİĞİNİN BAŞLAMASI
+    function startIntroSequence() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('intro-screen').style.display = 'block';
+        
+        introSong.play().catch((e) => { console.log("Müzik çalma hatası:", e); });
+
+        const textTimeline = [
+            { id: 'text1', duration: 2500 },
+            { id: 'text2', duration: 2500 },
+            { id: 'text3', duration: 2500 },
+            { id: 'text4', duration: 1500 },
+            { id: 'text5', duration: 2000 },
+            { id: 'text6', duration: 2000 },
+            { id: 'text7', duration: 2000 },
+            { id: 'text8', duration: 2500 },
+            { id: 'text9', duration: 2500 },
+            { id: 'text10', duration: 2000 },
+            { id: 'text11', duration: 2500 },
+            { id: 'text12', duration: 2800 },
+            { id: 'text13', duration: 2000 },
+            { id: 'text14', duration: 2000 },
+            { id: 'text15', duration: 2500 },
+            { id: 'text16', duration: null }
+        ];
+
+        let currentIdx = 0;
+
+        function showNextText() {
+            if (currentIdx >= textTimeline.length) return;
+
+            let currentTextObj = textTimeline[currentIdx];
+            let element = document.getElementById(currentTextObj.id);
+            if(!element) return;
+            
+            element.style.opacity = '1';
+
+            if (currentTextObj.duration !== null) {
+                setTimeout(() => {
+                    element.style.opacity = '0';
+                    setTimeout(() => {
+                        currentIdx++;
+                        showNextText();
+                    }, 1000);
+                }, currentTextObj.duration);
+            }
+        }
+
+        showNextText();
+    }
+
+    // OYUNU BAŞLAT BUTONUNA BASINCA GİRİŞ MÜZİĞİ KESİLİR VE BALONLAR SESİZ AKAR
+    function realGameStart() {
+        introSong.pause();
+        introSong.currentTime = 0;
+
+        document.getElementById('intro-screen').style.display = 'none';
+        document.getElementById('status-text').style.display = 'block';
+        spawnLoop(); 
+    }
+
+    function spawnLoop() { if(popped < 22) { createBalloon(); setTimeout(spawnLoop, 800); } }
+
+    function createBalloon() {
+        const b = document.createElement('div'); b.className = 'balloon';
+        const c = ['#004dff', '#ff00ff', '#ffffff', '#39ff14', '#ffd700'][Math.floor(Math.random()*5)];
+        b.style.left = (Math.random()*70+10)+'%'; b.style.background = c+'44'; b.style.border = `2px solid ${c}`;
+        
+        const popHandler = (e) => {
+            e.preventDefault();
+            document.getElementById('popSound').currentTime=0; document.getElementById('popSound').play();
+            const clientX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+            const clientY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+            spawnPopConfetti(clientX, clientY, c);
+            b.remove(); popped++; document.getElementById('count').innerText = popped;
+            if(popped === 22) { 
+                document.getElementById('status-text').style.display = 'none';
+                document.getElementById('gift-screen').style.display = 'flex';
+            }
+        };
+        b.onmousedown = popHandler;
+        b.ontouchstart = popHandler;
+        container.appendChild(b);
+    }
+
+    function spawnPopConfetti(x, y, color) {
+        for(let i=0; i<20; i++) {
+            const conf = document.createElement('div'); conf.className = 'confetti';
+            conf.style.left = x+'px'; conf.style.top = y+'px'; conf.style.backgroundColor = color;
+            conf.style.setProperty('--tx', (Math.random()*400-200)+'px'); conf.style.setProperty('--ty', (Math.random()*400-200)+'px');
+            document.body.appendChild(conf); setTimeout(() => conf.remove(), 2000);
+        }
+    }
+
+    function spawnSideConfetti(isIntense = false) {
+        const sides = ['left', 'right'];
+        const count = isIntense ? 30 : 20; 
+        sides.forEach(side => {
+            for(let i=0; i<count; i++) { 
+                const conf = document.createElement('div'); conf.className = 'confetti';
+                conf.style[side] = '-10px'; conf.style.bottom = (Math.random() * 20) + '%';
+                conf.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 60%)`;
+                conf.style.setProperty('--tx', (side === 'left' ? 1 : -1) * (Math.random()*600 + 200) + 'px');
+                conf.style.setProperty('--ty', (Math.random() * -800 - 400) + 'px');
+                document.body.appendChild(conf); setTimeout(() => conf.remove(), 3000);
+            }
+        });
+    }
+
+    // HEDİYEYİ AÇINCA ANA HAREKETLİ DOĞUM GÜNÜ ŞARKISI BAŞLAR
+    document.getElementById('open-gift-btn').onclick = function() {
+        document.getElementById('gift-screen').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        
+        song.play(); 
+        fwInterval = setInterval(createFW, 600); 
+        confettiInterval = setInterval(() => spawnSideConfetti(false), 900); 
+    };
+
+    function startCinema() {
+        clearInterval(fwInterval); clearInterval(confettiInterval);
+        document.getElementById('cinema-overlay').style.display = 'block';
+        setTimeout(() => {
+            document.querySelector('.curtain-left').classList.add('open-l');
+            document.querySelector('.curtain-right').classList.add('open-r');
+            document.getElementById('tv-container').style.display = 'block';
+            setTimeout(() => { confettiInterval = setInterval(() => spawnSideConfetti(true), 600); }, 3000);
+            
+            let idx = 0; const slides = document.querySelectorAll('.tv-slide');
+            let cycleCount = 0;
+            const slideInterval = setInterval(() => {
+                slides[idx].classList.remove('active');
+                idx = (idx + 1) % slides.length; 
+                slides[idx].classList.add('active');
+                
+                cycleCount++;
+                if(cycleCount >= slides.length) {
+                    clearInterval(slideInterval);
+                    setTimeout(showCredits, 3000);
+                }
+            }, 3000);
+        }, 1000);
+    }
+
+    function showCredits() {
+        document.getElementById('credits-screen').style.display = 'flex';
+    }
+</script>
+</body>
+</html>
